@@ -6,6 +6,7 @@ import { sendData } from './api.js';
 const uploadForm = document.querySelector('.img-upload__form');
 const uploadOverlay = document.querySelector('.img-upload__overlay');
 const uploadFileInput = document.querySelector('.img-upload__input');
+const previewImage = document.querySelector('.img-upload__preview img');
 const uploadCancelButton = document.querySelector('.img-upload__cancel');
 const submitButton = uploadForm.querySelector('.img-upload__submit');
 const textHashtags = document.querySelector('.text__hashtags');
@@ -139,4 +140,11 @@ uploadForm.addEventListener('submit', (evt) => {
 
 uploadCancelButton.addEventListener('click', closeUploadForm);
 
-uploadFileInput.addEventListener('change', openUploadForm);
+uploadFileInput.addEventListener('change', () => {
+  const file = uploadFileInput.files[0];
+
+  if (file) {
+    previewImage.src = URL.createObjectURL(file);
+    openUploadForm();
+  }
+});
