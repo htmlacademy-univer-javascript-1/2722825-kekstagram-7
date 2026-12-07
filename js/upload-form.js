@@ -1,10 +1,13 @@
+
 import { resetEffects } from './effects.js';
 import { initScale, resetScale } from './scale.js';
+import { sendData } from './api.js';
 
 const uploadForm = document.querySelector('.img-upload__form');
 const uploadOverlay = document.querySelector('.img-upload__overlay');
 const uploadFileInput = document.querySelector('.img-upload__input');
 const uploadCancelButton = document.querySelector('.img-upload__cancel');
+const submitButton = uploadForm.querySelector('.img-upload__submit');
 const textHashtags = document.querySelector('.text__hashtags');
 const textDescription = document.querySelector('.text__description');
 
@@ -48,24 +51,14 @@ pristine.addValidator(textHashtags, validateHashtag, 'Неверный форм�
 pristine.addValidator(textHashtags, validateHashtagCount, 'Нельзя больше 5 хэштегов');
 pristine.addValidator(textHashtags, validateHashtagUnique, 'Хэштеги не должны повторяться');
 
-uploadForm.addEventListener('submit', (evt) => {
-  const isValid = pristine.validate();
-
-  if (!isValid) {
-    evt.preventDefault();
-  }
-});
-
 const closeUploadForm = () => {
   uploadOverlay.classList.add('hidden');
   document.body.classList.remove('modal-open');
+  document.removeEventListener('keydown', onEscKeyDown);
 
-  uploadFileInput.value = '';
-  textHashtags.value = '';
-  textDescription.value = '';
+  uploadForm.reset();
   resetScale();
   resetEffects();
-  pristine.reset();
   pristine.reset();
 };
 
@@ -77,18 +70,73 @@ const openUploadForm = () => {
 };
 
 function onEscKeyDown(evt) {
-  if (evt.key === 'Escape' && document.activeElement !== textHashtags && document.activeElement !== textDescription) {
+  if (
+    evt.key === 'Escape' &&
+    document.activeElement !== textHashtags &&
+    document.activeElement !== textDescription
+  ) {
     evt.preventDefault();
     closeUploadForm();
-    document.removeEventListener('keydown', onEscKeyDown);
   }
 }
 
-uploadCancelButton.addEventListener('click', () => {
-  closeUploadForm();
+const showMessage = (type) => {
+  const template = document.querySelector(`#${type}`);
+  const message = template.content.cloneNode(true);
+  const messageElement = message.querySelector(`.${type}`);
+  const closeButton = message.querySelector(`.${type}__button`);
+
+  document.body.append(messageElement);
+
+  const closeMessage = () => {
+    messageElement.remove();
+    document.removeEventListener('keydown', onMessageEscKeyDown);
+
+    if (!uploadOverlay.classList.contains('hidden')) {
+      document.addEventListener('keydown', onEscKeyDown);
+    }
+  };
+
+  const onMessageClick = (evt) => {
+    if (evt.target === messageElement || evt.target === closeButton) {
+      closeMessage();
+    }
+  };
+
+  function onMessageEscKeyDown(evt) {
+    if (evt.key === 'Escape') {
+      evt.preventDefault();
+      closeMessage();
+    }
+  }
+
+  messageElement.addEventListener('click', onMessageClick);
   document.removeEventListener('keydown', onEscKeyDown);
+  document.addEventListener('keydown', onMessageEscKeyDown);
+};
+
+uploadForm.addEventListener('submit', (evt) => {
+  evt.preventDefault();
+
+  if (!pristine.validate()) {
+    return;
+  }
+
+  submitButton.disabled = true;
+
+  sendData(new FormData(uploadForm))
+    .then(() => {
+      closeUploadForm();
+      showMessage('success');
+    })
+    .catch(() => {
+      showMessage('error');
+    })
+    .finally(() => {
+      submitButton.disabled = false;
+    });
 });
 
-uploadFileInput.addEventListener('change', () => {
-  openUploadForm();
-});
+uploadCancelButton.addEventListener('click', closeUploadForm);
+
+uploadFileInput.addEventListener('change', openUploadForm);
