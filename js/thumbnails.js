@@ -4,6 +4,8 @@ const picturesContainer = document.querySelector('.pictures');
 const pictureTemplate = document.querySelector('#picture').content.querySelector('.picture');
 
 export const renderThumbnails = (photos) => {
+  picturesContainer.querySelectorAll('.picture').forEach((picture) => picture.remove());
+
   const fragment = document.createDocumentFragment();
 
   photos.forEach((photo) => {
