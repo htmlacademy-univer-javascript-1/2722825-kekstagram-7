@@ -1,5 +1,5 @@
 
-import { resetEffects } from './effects.js';
+import { initEffects, resetEffects, setEffectPreviews } from './effects.js';
 import { initScale, resetScale } from './scale.js';
 import { sendData } from './api.js';
 
@@ -52,6 +52,15 @@ pristine.addValidator(textHashtags, validateHashtag, 'Неверный форм�
 pristine.addValidator(textHashtags, validateHashtagCount, 'Нельзя больше 5 хэштегов');
 pristine.addValidator(textHashtags, validateHashtagUnique, 'Хэштеги не должны повторяться');
 
+const validateDescription = (value) => value.length <= 140;
+
+pristine.addValidator(
+  textDescription,
+  validateDescription,
+  'Комментарий не должен быть длиннее 140 символов',
+  1
+);
+
 const closeUploadForm = () => {
   uploadOverlay.classList.add('hidden');
   document.body.classList.remove('modal-open');
@@ -67,6 +76,7 @@ const openUploadForm = () => {
   uploadOverlay.classList.remove('hidden');
   document.body.classList.add('modal-open');
   initScale();
+  initEffects();
   document.addEventListener('keydown', onEscKeyDown);
 };
 
@@ -144,7 +154,10 @@ uploadFileInput.addEventListener('change', () => {
   const file = uploadFileInput.files[0];
 
   if (file) {
-    previewImage.src = URL.createObjectURL(file);
+    const imageUrl = URL.createObjectURL(file);
+
+    previewImage.src = imageUrl;
+    setEffectPreviews(imageUrl);
     openUploadForm();
   }
 });

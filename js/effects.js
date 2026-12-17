@@ -3,6 +3,7 @@ const effectLevelValue = document.querySelector('.effect-level__value');
 const effectLevelContainer = document.querySelector('.img-upload__effect-level');
 const effectsList = document.querySelector('.effects__list');
 const previewImage = document.querySelector('.img-upload__preview img');
+const effectPreviews = effectsList.querySelectorAll('.effects__preview');
 
 const EFFECTS = {
   none: { min: 0, max: 100, step: 1, filter: 'none', unit: '' },
@@ -37,7 +38,7 @@ effectLevelSlider.noUiSlider.on('update', (values) => {
   updateFilter(values[0]);
 });
 
-effectsList.addEventListener('change', (evt) => {
+const onEffectChange = (evt) => {
   if (evt.target.name !== 'effect') {
     return;
   }
@@ -60,13 +61,26 @@ effectsList.addEventListener('change', (evt) => {
   });
 
   updateFilter(effect.max);
-});
+};
+
+export const initEffects = () => {
+  effectsList.addEventListener('change', onEffectChange);
+};
+
+export const setEffectPreviews = (src) => {
+  effectPreviews.forEach((effectPreview) => {
+    effectPreview.style.backgroundImage = `url("${src}")`;
+  });
+};
 
 export const resetEffects = () => {
+  effectsList.removeEventListener('change', onEffectChange);
+
   currentEffect = 'none';
   document.querySelector('#effect-none').checked = true;
   effectLevelContainer.classList.add('hidden');
   previewImage.style.filter = '';
+
   effectLevelSlider.noUiSlider.updateOptions({
     range: { min: 0, max: 100 },
     start: 100,
