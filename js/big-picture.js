@@ -70,20 +70,22 @@ const onCommentsLoaderClick = () => {
   renderCommentsPortion();
 };
 
-const closeBigPicture = () => {
+
+function closeBigPicture() {
   bigPicture.classList.add('hidden');
   document.body.classList.remove('modal-open');
 
   closeButton.removeEventListener('click', closeBigPicture);
   commentsLoader.removeEventListener('click', onCommentsLoaderClick);
   document.removeEventListener('keydown', onDocumentKeydown);
-};
+}
 
-const onDocumentKeydown = (evt) => {
+function onDocumentKeydown(evt) {
   if (evt.key === 'Escape') {
     closeBigPicture();
   }
-};
+}
+
 
 export const openBigPicture = (photo) => {
   bigPictureImg.src = photo.url;
