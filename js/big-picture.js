@@ -1,3 +1,4 @@
+const COMMENTS_STEP = 5;
 
 const bigPicture = document.querySelector('.big-picture');
 const bigPictureImg = bigPicture.querySelector('.big-picture__img img');
@@ -10,30 +11,28 @@ const commentCountBlock = bigPicture.querySelector('.social__comment-count');
 const commentsCount = commentCountBlock.querySelector('.comments-count');
 const commentsLoader = bigPicture.querySelector('.comments-loader');
 
-const COMMENTS_STEP = 5;
-
 let renderedCommentsCount = 0;
 let currentComments = [];
 
-const createCommentElement = (comment) => {
-  const commentElement = document.createElement('li');
-  commentElement.classList.add('social__comment');
+const createCommentElement = (commentData) => {
+  const comment = document.createElement('li');
+  comment.classList.add('social__comment');
 
   const commentPicture = document.createElement('img');
   commentPicture.classList.add('social__picture');
-  commentPicture.src = comment.avatar;
-  commentPicture.alt = comment.name;
+  commentPicture.src = commentData.avatar;
+  commentPicture.alt = commentData.name;
   commentPicture.width = 35;
   commentPicture.height = 35;
 
   const commentText = document.createElement('p');
   commentText.classList.add('social__text');
-  commentText.textContent = comment.message;
+  commentText.textContent = commentData.message;
 
-  commentElement.append(commentPicture);
-  commentElement.append(commentText);
+  comment.append(commentPicture);
+  comment.append(commentText);
 
-  return commentElement;
+  return comment;
 };
 
 const updateCommentCount = () => {
@@ -70,7 +69,6 @@ const onCommentsLoaderClick = () => {
   renderCommentsPortion();
 };
 
-
 function closeBigPicture() {
   bigPicture.classList.add('hidden');
   document.body.classList.remove('modal-open');
@@ -85,7 +83,6 @@ function onDocumentKeydown(evt) {
     closeBigPicture();
   }
 }
-
 
 export const openBigPicture = (photo) => {
   bigPictureImg.src = photo.url;

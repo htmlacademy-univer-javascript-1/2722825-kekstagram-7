@@ -1,5 +1,7 @@
-
 import { renderThumbnails } from './thumbnails.js';
+
+const RANDOM_PHOTOS_COUNT = 10;
+const FILTERS_DEBOUNCE_DELAY = 500;
 
 const filters = document.querySelector('.img-filters');
 const defaultFilter = filters.querySelector('#filter-default');
@@ -14,13 +16,13 @@ const getRandomPhotos = (photos) => {
     [shuffledPhotos[i], shuffledPhotos[j]] = [shuffledPhotos[j], shuffledPhotos[i]];
   }
 
-  return shuffledPhotos.slice(0, 10);
+  return shuffledPhotos.slice(0, RANDOM_PHOTOS_COUNT);
 };
 
 const getDiscussedPhotos = (photos) =>
   [...photos].sort((a, b) => b.comments.length - a.comments.length);
 
-const debounce = (callback, timeoutDelay = 500) => {
+const debounce = (callback, timeoutDelay = FILTERS_DEBOUNCE_DELAY) => {
   let timeoutId;
 
   return (...args) => {
@@ -30,11 +32,11 @@ const debounce = (callback, timeoutDelay = 500) => {
   };
 };
 
-const onFilterClick = debounce((photos, filter) => {
+const onFilterClick = debounce((photos, discussedPhotos, filter) => {
   if (filter === 'random') {
     renderThumbnails(getRandomPhotos(photos));
   } else if (filter === 'discussed') {
-    renderThumbnails(getDiscussedPhotos(photos));
+    renderThumbnails(discussedPhotos);
   } else {
     renderThumbnails(photos);
   }
@@ -48,6 +50,8 @@ const setActiveFilter = (activeButton) => {
 };
 
 const initFilters = (photos) => {
+  const discussedPhotos = getDiscussedPhotos(photos);
+
   const filterButtons = [
     { button: defaultFilter, type: 'default' },
     { button: randomFilter, type: 'random' },
@@ -61,7 +65,7 @@ const initFilters = (photos) => {
       }
 
       setActiveFilter(button);
-      onFilterClick(photos, type);
+      onFilterClick(photos, discussedPhotos, type);
     });
   });
 };
