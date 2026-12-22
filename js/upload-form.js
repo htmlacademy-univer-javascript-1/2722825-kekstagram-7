@@ -1,7 +1,10 @@
-
 import { initEffects, resetEffects, setEffectPreviews } from './effects.js';
 import { initScale, resetScale } from './scale.js';
 import { sendData } from './api.js';
+
+const HASHTAG_PATTERN = /^#[a-zа-яё0-9]{1,19}$/i;
+const MAX_HASHTAGS = 5;
+const MAX_DESCRIPTION_LENGTH = 140;
 
 const uploadForm = document.querySelector('.img-upload__form');
 const uploadOverlay = document.querySelector('.img-upload__overlay');
@@ -12,15 +15,16 @@ const submitButton = uploadForm.querySelector('.img-upload__submit');
 const textHashtags = document.querySelector('.text__hashtags');
 const textDescription = document.querySelector('.text__description');
 
+const getHashtags = (value) => value.toLowerCase().split(' ').filter(Boolean);
+
 const validateHashtag = (value) => {
   if (!value) {
     return true;
   }
 
-  const hashtags = value.toLowerCase().split(' ').filter(Boolean);
-  const regex = /^#[a-zа-яё0-9]{1,19}$/i;
+  const hashtags = getHashtags(value);
 
-  return hashtags.every((tag) => regex.test(tag));
+  return hashtags.every((tag) => HASHTAG_PATTERN.test(tag));
 };
 
 const validateHashtagCount = (value) => {
@@ -28,9 +32,9 @@ const validateHashtagCount = (value) => {
     return true;
   }
 
-  const hashtags = value.split(' ').filter(Boolean);
+  const hashtags = getHashtags(value);
 
-  return hashtags.length <= 5;
+  return hashtags.length <= MAX_HASHTAGS;
 };
 
 const validateHashtagUnique = (value) => {
@@ -38,7 +42,7 @@ const validateHashtagUnique = (value) => {
     return true;
   }
 
-  const hashtags = value.toLowerCase().split(' ').filter(Boolean);
+  const hashtags = getHashtags(value);
 
   return new Set(hashtags).size === hashtags.length;
 };
@@ -49,15 +53,19 @@ const pristine = new Pristine(uploadForm, {
 });
 
 pristine.addValidator(textHashtags, validateHashtag, 'Неверный формат хэштега');
-pristine.addValidator(textHashtags, validateHashtagCount, 'Нельзя больше 5 хэштегов');
+pristine.addValidator(
+  textHashtags,
+  validateHashtagCount,
+  `Нельзя больше ${MAX_HASHTAGS} хэштегов`
+);
 pristine.addValidator(textHashtags, validateHashtagUnique, 'Хэштеги не должны повторяться');
 
-const validateDescription = (value) => value.length <= 140;
+const validateDescription = (value) => value.length <= MAX_DESCRIPTION_LENGTH;
 
 pristine.addValidator(
   textDescription,
   validateDescription,
-  'Комментарий не должен быть длиннее 140 символов',
+  `Комментарий не должен быть длиннее ${MAX_DESCRIPTION_LENGTH} символов`,
   1
 );
 
@@ -91,39 +99,49 @@ function onEscKeyDown(evt) {
   }
 }
 
-const showMessage = (type) => {
+const createMessage = (type) => {
   const template = document.querySelector(`#${type}`);
   const message = template.content.cloneNode(true);
-  const messageElement = message.querySelector(`.${type}`);
-  const closeButton = message.querySelector(`.${type}__button`);
 
-  document.body.append(messageElement);
+  return {
+    message: message.querySelector(`.${type}`),
+    closeButton: message.querySelector(`.${type}__button`),
+  };
+};
 
-  const closeMessage = () => {
-    messageElement.remove();
-    document.removeEventListener('keydown', onMessageEscKeyDown);
+const closeMessage = (message, onMessageEscKeyDown) => {
+  message.remove();
+  document.removeEventListener('keydown', onMessageEscKeyDown);
 
-    if (!uploadOverlay.classList.contains('hidden')) {
-      document.addEventListener('keydown', onEscKeyDown);
+  if (!uploadOverlay.classList.contains('hidden')) {
+    document.addEventListener('keydown', onEscKeyDown);
+  }
+};
+
+const addMessageListeners = (message, closeButton) => {
+  const onMessageEscKeyDown = (evt) => {
+    if (evt.key === 'Escape') {
+      evt.preventDefault();
+      closeMessage(message, onMessageEscKeyDown);
     }
   };
 
   const onMessageClick = (evt) => {
-    if (evt.target === messageElement || evt.target === closeButton) {
-      closeMessage();
+    if (evt.target === message || evt.target === closeButton) {
+      closeMessage(message, onMessageEscKeyDown);
     }
   };
 
-  function onMessageEscKeyDown(evt) {
-    if (evt.key === 'Escape') {
-      evt.preventDefault();
-      closeMessage();
-    }
-  }
-
-  messageElement.addEventListener('click', onMessageClick);
+  message.addEventListener('click', onMessageClick);
   document.removeEventListener('keydown', onEscKeyDown);
   document.addEventListener('keydown', onMessageEscKeyDown);
+};
+
+const showMessage = (type) => {
+  const { message, closeButton } = createMessage(type);
+
+  document.body.append(message);
+  addMessageListeners(message, closeButton);
 };
 
 uploadForm.addEventListener('submit', (evt) => {

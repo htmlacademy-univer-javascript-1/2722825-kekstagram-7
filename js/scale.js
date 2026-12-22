@@ -1,12 +1,13 @@
-const scaleInput = document.querySelector('.scale__control--value');
-const smallerBtn = document.querySelector('.scale__control--smaller');
-const biggerBtn = document.querySelector('.scale__control--bigger');
-const previewImage = document.querySelector('.img-upload__preview img');
-
 const SCALE_STEP = 25;
 const MAX_SCALE = 100;
 const MIN_SCALE = 25;
-let currentScale = 100;
+
+const scaleInput = document.querySelector('.scale__control--value');
+const smallerButton = document.querySelector('.scale__control--smaller');
+const biggerButton = document.querySelector('.scale__control--bigger');
+const previewImage = document.querySelector('.img-upload__preview img');
+
+let currentScale = MAX_SCALE;
 
 const updateScale = (value) => {
   currentScale = value;
@@ -14,22 +15,31 @@ const updateScale = (value) => {
   previewImage.style.transform = `scale(${currentScale / 100})`;
 };
 
-smallerBtn.addEventListener('click', () => {
+const onSmallerButtonClick = () => {
   if (currentScale > MIN_SCALE) {
     updateScale(currentScale - SCALE_STEP);
   }
-});
+};
 
-biggerBtn.addEventListener('click', () => {
+const onBiggerButtonClick = () => {
   if (currentScale < MAX_SCALE) {
     updateScale(currentScale + SCALE_STEP);
   }
-});
+};
 
 export const resetScale = () => {
-  updateScale(100);
+  smallerButton.removeEventListener('click', onSmallerButtonClick);
+  biggerButton.removeEventListener('click', onBiggerButtonClick);
+
+  updateScale(MAX_SCALE);
 };
 
 export const initScale = () => {
-  updateScale(100);
+  updateScale(MAX_SCALE);
+
+  smallerButton.removeEventListener('click', onSmallerButtonClick);
+  biggerButton.removeEventListener('click', onBiggerButtonClick);
+
+  smallerButton.addEventListener('click', onSmallerButtonClick);
+  biggerButton.addEventListener('click', onBiggerButtonClick);
 };

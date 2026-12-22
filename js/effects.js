@@ -1,10 +1,3 @@
-const effectLevelSlider = document.querySelector('.effect-level__slider');
-const effectLevelValue = document.querySelector('.effect-level__value');
-const effectLevelContainer = document.querySelector('.img-upload__effect-level');
-const effectsList = document.querySelector('.effects__list');
-const previewImage = document.querySelector('.img-upload__preview img');
-const effectPreviews = effectsList.querySelectorAll('.effects__preview');
-
 const EFFECTS = {
   none: { min: 0, max: 100, step: 1, filter: 'none', unit: '' },
   chrome: { min: 0, max: 1, step: 0.1, filter: 'grayscale', unit: '' },
@@ -13,6 +6,13 @@ const EFFECTS = {
   phobos: { min: 0, max: 3, step: 0.1, filter: 'blur', unit: 'px' },
   heat: { min: 1, max: 3, step: 0.1, filter: 'brightness', unit: '' },
 };
+
+const effectLevelSlider = document.querySelector('.effect-level__slider');
+const effectLevelValue = document.querySelector('.effect-level__value');
+const effectLevelContainer = document.querySelector('.img-upload__effect-level');
+const effectsList = document.querySelector('.effects__list');
+const previewImage = document.querySelector('.img-upload__preview img');
+const effectPreviews = effectsList.querySelectorAll('.effects__preview');
 
 let currentEffect = 'none';
 
@@ -23,16 +23,16 @@ noUiSlider.create(effectLevelSlider, {
   connect: 'lower',
 });
 
+
 const updateFilter = (value) => {
   effectLevelValue.value = value;
 
-  if (currentEffect === 'none') {
-    previewImage.style.filter = '';
-  } else {
-    const effect = EFFECTS[currentEffect];
-    previewImage.style.filter = `${effect.filter}(${value}${effect.unit})`;
-  }
+  const effect = EFFECTS[currentEffect];
+  previewImage.style.filter = currentEffect === 'none'
+    ? ''
+    : `${effect.filter}(${value}${effect.unit})`;
 };
+
 
 effectLevelSlider.noUiSlider.on('update', (values) => {
   updateFilter(values[0]);
